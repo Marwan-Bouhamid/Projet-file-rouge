@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Maquette responsive de la Plateforme Cinéma — Sprint 0. Films à l'affiche, filtres, séances et réservation simulée.">
+    <title>Plateforme Cinéma — Maquette Sprint 0</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-2: #f1f5f9;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #e11d48;
+            --primary-hover: #be123c;
+            --primary-soft: rgba(225, 29, 72, 0.1);
+            --accent: #f59e0b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --border: #e2e8f0;
+            --header-bg: rgba(255, 255, 255, 0.88);
+            --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --radius-card: 12px;
+            --radius-btn: 8px;
+            --focus: 0 0 0 3px rgba(225, 29, 72, 0.45);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0b1120;
+            --surface: #111827;
+            --surface-2: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #fb7185;
+            --primary-hover: #f43f5e;
+            --primary-soft: rgba(251, 113, 133, 0.14);
+            --accent: #fbbf24;
+            --success: #4ade80;
+            --danger: #f87171;
+            --border: #1f2937;
+            --header-bg: rgba(11, 17, 32, 0.88);
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            --focus: 0 0 0 3px rgba(251, 113, 133, 0.6);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        img,
+        svg {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+        }
+
+        :focus-visible {
+            outline: none;
+            box-shadow: var(--focus);
+            border-radius: 6px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ---------- En-tête ---------- */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 68px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-mark {
+            display: inline-grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            flex: none;
+        }
+
+        .nav-desktop {
+            display: none;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-desktop a,
+        .mobile-nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 6px 4px;
+            border-radius: 6px;
+            transition: color 0.15s ease;
+        }
+
+        .nav-desktop a:hover,
+        .mobile-nav a:hover {
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            display: inline-grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--surface-2);
+            border-color: var(--primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-btn);
+            border: 1px solid transparent;
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.2;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        [data-theme="dark"] .btn-primary {
+            color: #1f0a10;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.875rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+        }
+
+        .login-btn {
+            display: none;
+        }
+
+        .mobile-nav {
+            display: none;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            padding: 12px 20px 18px;
+        }
+
+        .mobile-nav.is-open {
+            display: block;
+        }
+
+        .mobile-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 4px;
+        }
+
+        .mobile-nav a {
+            display: block;
+            padding: 10px 8px;
+        }
+
+        .mobile-nav .btn {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 64px 0 56px;
+            border-bottom: 1px solid var(--border);
+            background:
+                radial-gradient(circle at 85% 10%, rgba(225, 29, 72, 0.16), transparent 40%),
+                radial-gradient(circle at 10% 90%, rgba(245, 158, 11, 0.14), transparent 38%),
+                var(--bg);
+        }
+
+        .hero-inner {
+            max-width: 760px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 16px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0 0 16px;
+            font-size: clamp(2rem, 5vw, 3rem);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero p {
+            margin: 0 0 28px;
+            color: var(--muted);
+            font-size: 1.075rem;
+            max-width: 620px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .hero-stats li {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 0.875rem;
+            color: var(--muted);
+        }
+
+        .hero-stats strong {
+            color: var(--text);
+        }
+
+        /* ---------- Sections ---------- */
+        .section {
+            padding: 56px 0;
+        }
+
+        .section-alt {
+            background: var(--surface-2);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .section-head h2 {
+            margin: 0 0 6px;
+            font-size: clamp(1.5rem, 3vw, 1.85rem);
+            letter-spacing: -0.01em;
+        }
+
+        .section-head p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .demo-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* ---------- Recherche et filtres ---------- */
+        .toolbar {
+            display: grid;
+            gap: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .search-field {
+            position: relative;
+        }
+
+        .search-field svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .search-field input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .search-field input::placeholder {
+            color: var(--muted);
+        }
+
+        .search-field input:focus-visible {
+            border-color: var(--primary);
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-right: 2px;
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn[aria-pressed="true"] {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        [data-theme="dark"] .filter-btn[aria-pressed="true"] {
+            color: #1f0a10;
+        }
+
+        .city-select {
+            padding: 7px 12px;
+            border-radius: var(--radius-btn);
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .results-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .link-btn {
+            border: 0;
+            background: transparent;
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px;
+            border-radius: 6px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* ---------- Grille de films ---------- */
+        .films-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .film-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .film-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .poster {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: flex-end;
+            padding: 16px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--c1), var(--c2));
+            color: #fff;
+        }
+
+        .poster::before,
+        .poster::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .poster::before {
+            width: 190px;
+            height: 190px;
+            top: -70px;
+            right: -40px;
+        }
+
+        .poster::after {
+            width: 110px;
+            height: 110px;
+            bottom: -40px;
+            left: 30%;
+        }
+
+        .poster-initials {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 3.5rem;
+            line-height: 1;
+            font-weight: 800;
+            opacity: 0.24;
+            letter-spacing: -0.06em;
+        }
+
+        .poster-genre {
+            position: relative;
+            z-index: 1;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.45);
+            font-size: 0.75rem;
+            font-weight: 700;
+            backdrop-filter: blur(6px);
+        }
+
+        .film-body {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 10px;
+            padding: 18px;
+        }
+
+        .film-title {
+            margin: 0;
+            font-size: 1.2rem;
+            line-height: 1.25;
+        }
+
+        .film-formats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .format-badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .film-synopsis {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .film-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 14px;
+            margin-top: auto;
+            padding-top: 4px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text);
+        }
+
+        .rating svg {
+            color: var(--accent);
+        }
+
+        .film-card .btn {
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            display: grid;
+            justify-items: center;
+            gap: 10px;
+            padding: 48px 20px;
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+        }
+
+        .empty-state[hidden] {
+            display: none;
+        }
+
+        .empty-state h3 {
+            margin: 0;
+            font-size: 1.15rem;
+        }
+
+        .empty-state p {
+            margin: 0 0 8px;
+            color: var(--muted);
+        }
+
+        /* ---------- Prochainement ---------- */
+        .upcoming-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .upcoming-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            background: var(--surface);
+        }
+
+        .upcoming-date {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .upcoming-card h3 {
+            margin: 0;
+            font-size: 1.15rem;
+        }
+
+        .upcoming-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .upcoming-card .format-badge {
+            align-self: flex-start;
+        }
+
+        /* ---------- Comment ça marche ---------- */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .step-card {
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            background: var(--surface);
+        }
+
+        .step-number {
+            display: inline-grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .step-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.1rem;
+        }
+
+        .step-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        /* ---------- Pied de page ---------- */
+        .site-footer {
+            padding: 40px 0 28px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        .footer-brand p {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            max-width: 420px;
+        }
+
+        .footer-col h3 {
+            margin: 0 0 10px;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .footer-col ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 6px;
+        }
+
+        .footer-col a {
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .footer-col a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .footer-bottom {
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.82rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* ---------- Modale ---------- */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-backdrop[hidden] {
+            display: none;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 560px;
+            max-height: min(88vh, 720px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 20px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            margin: 0 0 6px;
+            font-size: 1.3rem;
+            line-height: 1.25;
+        }
+
+        .modal-meta {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .modal-body {
+            display: grid;
+            gap: 16px;
+            padding: 18px 20px 22px;
+            overflow-y: auto;
+        }
+
+        .modal-synopsis {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .sessions-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .session-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 14px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+        }
+
+        .session-info {
+            display: grid;
+            gap: 2px;
+        }
+
+        .session-date {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .session-detail {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .session-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .seats-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--success);
+            white-space: nowrap;
+        }
+
+        .seats-badge.is-full {
+            color: var(--danger);
+        }
+
+        .booking-feedback {
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+            background: var(--primary-soft);
+            font-size: 0.9rem;
+        }
+
+        .booking-feedback[hidden] {
+            display: none;
+        }
+
+        .booking-feedback strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .booking-feedback p {
+            margin: 0;
+            color: var(--text);
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 28px;
+            }
+
+            .login-btn {
+                display: inline-flex;
+            }
+
+            .films-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .upcoming-grid,
+            .steps-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .footer-grid {
+                grid-template-columns: 1.5fr 1fr 1fr;
+            }
+        }
+
+        @media (min-width: 960px) {
+            .nav-desktop {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: none;
+            }
+
+            .mobile-nav {
+                display: none !important;
+            }
+
+            .films-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .steps-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .hero {
+                padding: 88px 0 76px;
+            }
+
+            .section {
+                padding: 72px 0;
+            }
+        }
+
+        @media (max-width: 479px) {
+            .modal-backdrop {
+                padding: 0;
+                align-items: end;
+            }
+
+            .modal {
+                max-width: none;
+                max-height: 92vh;
+                border-radius: 16px 16px 0 0;
+                border-bottom: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="#accueil" aria-label="Plateforme Cinéma — Accueil">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
+                    </svg>
+                </span>
+                <span>Plateforme Cinéma</span>
+            </a>
+
+            <nav class="nav-desktop" aria-label="Navigation principale">
+                <a href="#accueil">Accueil</a>
+                <a href="#films">Films</a>
+                <a href="#prochainement">Prochainement</a>
+                <a href="#comment">Comment ça marche</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="icon-btn" id="theme-toggle" type="button" aria-label="Activer le mode sombre" title="Changer de thème">
+                    <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <a class="btn btn-primary btn-sm login-btn" href="#films">Se connecter</a>
+                <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-nav">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <nav class="mobile-nav" id="mobile-nav" aria-label="Navigation mobile">
+            <ul>
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#films">Films</a></li>
+                <li><a href="#prochainement">Prochainement</a></li>
+                <li><a href="#comment">Comment ça marche</a></li>
+                <li><a class="btn btn-primary" href="#films">Se connecter</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="accueil">
+        <section class="hero">
+            <div class="container hero-inner">
+                <p class="eyebrow">Sprint 0 · Maquette responsive</p>
+                <h1>Votre prochaine séance <span>commence ici.</span></h1>
+                <p>Découvrez les films à l'affiche, comparez les séances par ville et par format, puis préparez votre sortie au cinéma en quelques clics.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#films">Voir les films</a>
+                    <a class="btn btn-ghost" href="#comment">Comment ça marche</a>
+                </div>
+                <ul class="hero-stats" aria-label="Chiffres clés de la maquette">
+                    <li><strong>6</strong> films d'exemple</li>
+                    <li><strong>3</strong> villes</li>
+                    <li><strong>3</strong> formats : Standard, 3D, IMAX</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section" id="films" aria-labelledby="films-title">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <h2 id="films-title">À l'affiche</h2>
+                        <p>Trouvez le film qui vous correspond et ouvrez ses séances.</p>
+                    </div>
+                    <span class="demo-note">Données d'exemple fictives</span>
+                </div>
+
+                <div class="toolbar" role="search" aria-label="Recherche et filtres des films">
+                    <div class="search-field">
+                        <label class="sr-only" for="search-input">Rechercher un film par titre</label>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                        </svg>
+                        <input id="search-input" type="search" placeholder="Rechercher un titre, un genre…" autocomplete="off">
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <span class="filter-label" id="genre-label">Genre</span>
+                            <div class="filter-pills" role="group" aria-labelledby="genre-label">
+                                <button class="filter-btn" type="button" data-genre="Tous" aria-pressed="true">Tous</button>
+                                <button class="filter-btn" type="button" data-genre="Action" aria-pressed="false">Action</button>
+                                <button class="filter-btn" type="button" data-genre="Drame" aria-pressed="false">Drame</button>
+                                <button class="filter-btn" type="button" data-genre="Comédie" aria-pressed="false">Comédie</button>
+                                <button class="filter-btn" type="button" data-genre="Science-fiction" aria-pressed="false">Science-fiction</button>
+                                <button class="filter-btn" type="button" data-genre="Animation" aria-pressed="false">Animation</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <span class="filter-label" id="format-label">Format</span>
+                            <div class="filter-pills" role="group" aria-labelledby="format-label">
+                                <button class="filter-btn" type="button" data-format="Tous" aria-pressed="true">Tous</button>
+                                <button class="filter-btn" type="button" data-format="Standard" aria-pressed="false">Standard</button>
+                                <button class="filter-btn" type="button" data-format="3D" aria-pressed="false">3D</button>
+                                <button class="filter-btn" type="button" data-format="IMAX" aria-pressed="false">IMAX</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label" for="city-filter">Ville</label>
+                            <select class="city-select" id="city-filter">
+                                <option value="">Toutes les villes</option>
+                                <option value="Tanger">Tanger</option>
+                                <option value="Tétouan">Tétouan</option>
+                                <option value="Rabat">Rabat</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-line">
+                    <p id="results-count" aria-live="polite" style="margin: 0;">6 films affichés sur 6</p>
+                    <button class="link-btn" id="reset-filters" type="button">Réinitialiser les filtres</button>
+                </div>
+
+                <div class="films-grid" id="films-grid"></div>
+
+                <div class="empty-state" id="empty-state" hidden>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.5-3.5"></path>
+                        <path d="M8.5 11h5"></path>
+                    </svg>
+                    <h3>Aucun film ne correspond à votre recherche</h3>
+                    <p>Essayez un autre titre, un autre genre ou réinitialisez les filtres.</p>
+                    <button class="btn btn-primary btn-sm" id="empty-reset" type="button">Réinitialiser les filtres</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-alt" id="prochainement" aria-labelledby="upcoming-title">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <h2 id="upcoming-title">Prochainement</h2>
+                        <p>Anticipez vos prochaines sorties cinéma.</p>
+                    </div>
+                    <span class="demo-note">US-13 · Could Have</span>
+                </div>
+
+                <div class="upcoming-grid">
+                    <article class="upcoming-card">
+                        <span class="upcoming-date">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <path d="M8 3v4M16 3v4M3 10h18"></path>
+                            </svg>
+                            Sortie prévue le 15 janvier 2027
+                        </span>
+                        <h3>Les Sentiers du Vent</h3>
+                        <p>Un voyage initiatique au cœur des montagnes du Rif, porté par une photographie lumineuse.</p>
+                        <span class="format-badge">Drame · Standard</span>
+                    </article>
+
+                    <article class="upcoming-card">
+                        <span class="upcoming-date">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <path d="M8 3v4M16 3v4M3 10h18"></path>
+                            </svg>
+                            Sortie prévue le 29 janvier 2027
+                        </span>
+                        <h3>Signal Zéro</h3>
+                        <p>Une équipe de scientifiques capte un message venu d'ailleurs et voit sa mission basculer.</p>
+                        <span class="format-badge">Science-fiction · IMAX</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="comment" aria-labelledby="how-title">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <h2 id="how-title">Comment ça marche ?</h2>
+                        <p>Trois étapes simples, sur mobile comme sur ordinateur.</p>
+                    </div>
+                </div>
+
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <span class="step-number" aria-hidden="true">1</span>
+                        <h3>Choisissez un film</h3>
+                        <p>Recherchez un titre ou filtrez par genre, format et ville pour affiner votre sélection.</p>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-number" aria-hidden="true">2</span>
+                        <h3>Comparez les séances</h3>
+                        <p>Consultez les dates, heures, salles et formats disponibles, ainsi que les places restantes.</p>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-number" aria-hidden="true">3</span>
+                        <h3>Réservez votre place</h3>
+                        <p>Connectez-vous, choisissez le nombre de places et recevez une confirmation récapitulative.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="#accueil">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
+                            </svg>
+                        </span>
+                        <span>Plateforme Cinéma</span>
+                    </a>
+                    <p>Projet Fil Rouge Solicode Tanger — découverte de films et réservation de séances, du cadrage à la première version.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Documentation</h3>
+                    <ul>
+                        <li><a href="../../README.md">Index de la documentation</a></li>
+                        <li><a href="../../cadrage/note-cadrage.md">Note de cadrage</a></li>
+                        <li><a href="../../produit/vision-produit.md">Vision Produit</a></li>
+                        <li><a href="../../../scrum/product-backlog.md">Product Backlog</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Conception</h3>
+                    <ul>
+                        <li><a href="../user-flow.md">User Flow</a></li>
+                        <li><a href="../ui-kit.md">UI Kit</a></li>
+                        <li><a href="../../analyse/empathie.md">Carte d'empathie</a></li>
+                        <li><a href="../../analyse/personas.md">Personas</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 Plateforme Cinéma — Projet pédagogique Solicode Tanger.</span>
+                <span>Maquette Sprint 0 — données d'exemple fictives, sans réservation réelle.</span>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-backdrop" id="session-modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-meta">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-title">Séances</h2>
+                    <p class="modal-meta" id="modal-meta"></p>
+                </div>
+                <button class="icon-btn" id="modal-close" type="button" aria-label="Fermer la fenêtre des séances">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-synopsis" id="modal-synopsis"></p>
+                <ul class="sessions-list" id="sessions-list" aria-label="Séances disponibles"></ul>
+                <div class="booking-feedback" id="booking-feedback" role="status" aria-live="polite" hidden>
+                    <strong id="booking-title"></strong>
+                    <p id="booking-text"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <noscript>
+        <div class="container" style="padding: 24px 0;">
+            <p>Cette maquette interactive nécessite JavaScript pour afficher les films, les filtres et les séances.</p>
+        </div>
+    </noscript>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const films = [
+                {
+                    id: 'lueurs-tanger',
+                    title: 'Les Lueurs de Tanger',
+                    genre: 'Drame',
+                    formats: ['Standard', 'IMAX'],
+                    duration: 128,
+                    age: '12+',
+                    rating: 4.5,
+                    city: 'Tanger',
+                    initials: 'LT',
+                    colors: ['#be123c', '#f59e0b'],
+                    synopsis: "À Tanger, une jeune photographe découvre un secret de famille qui bouleverse sa vision de la ville et de ses habitants.",
+                    sessions: [
+                        { date: 'Mer. 23 déc.', time: '14:30', hall: 'Salle 1', format: 'Standard', seats: 24 },
+                        { date: 'Mer. 23 déc.', time: '18:00', hall: 'Salle 3', format: 'IMAX', seats: 0 },
+                        { date: 'Jeu. 24 déc.', time: '20:15', hall: 'Salle 1', format: 'Standard', seats: 8 }
+                    ]
+                },
+                {
+                    id: 'orbite-rouge',
+                    title: 'Orbite Rouge',
+                    genre: 'Science-fiction',
+                    formats: ['3D', 'IMAX'],
+                    duration: 135,
+                    age: '12+',
+                    rating: 4.2,
+                    city: 'Tanger',
+                    initials: 'OR',
+                    colors: ['#1d4ed8', '#7c3aed'],
+                    synopsis: "Une mission orbitale de routine tourne au cauchemar lorsqu'une tempête solaire coupe l'équipage de la Terre.",
+                    sessions: [
+                        { date: 'Mer. 23 déc.', time: '16:45', hall: 'Salle 2', format: '3D', seats: 16 },
+                        { date: 'Mer. 23 déc.', time: '21:00', hall: 'Salle 3', format: 'IMAX', seats: 5 },
+                        { date: 'Jeu. 24 déc.', time: '19:30', hall: 'Salle 2', format: '3D', seats: 0 }
+                    ]
+                },
+                {
+                    id: 'dernier-rire',
+                    title: 'Le Dernier Rire',
+                    genre: 'Comédie',
+                    formats: ['Standard'],
+                    duration: 102,
+                    age: 'Tous publics',
+                    rating: 4.0,
+                    city: 'Rabat',
+                    initials: 'DR',
+                    colors: ['#0f766e', '#84cc16'],
+                    synopsis: "Trois amis d'enfance promettent de ne plus jamais se revoir après une soirée qui tombe complètement à l'eau.",
+                    sessions: [
+                        { date: 'Mer. 23 déc.', time: '15:00', hall: 'Salle 4', format: 'Standard', seats: 32 },
+                        { date: 'Jeu. 24 déc.', time: '18:15', hall: 'Salle 4', format: 'Standard', seats: 12 }
+                    ]
+                },
+                {
+                    id: 'tempete-acier',
+                    title: "Tempête d'Acier",
+                    genre: 'Action',
+                    formats: ['Standard', '3D'],
+                    duration: 118,
+                    age: '12+',
+                    rating: 3.8,
+                    city: 'Tétouan',
+                    initials: 'TA',
+                    colors: ['#334155', '#dc2626'],
+                    synopsis: "Un ancien pilote est rappelé pour une dernière mission de sauvetage au cœur d'une tempête sans précédent.",
+                    sessions: [
+                        { date: 'Mer. 23 déc.', time: '17:30', hall: 'Salle 1', format: '3D', seats: 20 },
+                        { date: 'Jeu. 24 déc.', time: '21:15', hall: 'Salle 1', format: 'Standard', seats: 9 }
+                    ]
+                },
+                {
+                    id: 'royaume-nuages',
+                    title: 'Le Royaume des Nuages',
+                    genre: 'Animation',
+                    formats: ['Standard', '3D'],
+                    duration: 94,
+                    age: 'Tous publics',
+                    rating: 4.6,
+                    city: 'Tanger',
+                    initials: 'RN',
+                    colors: ['#0369a1', '#38bdf8'],
+                    synopsis: "Une petite exploratrice et son renard mécanique partent à la recherche d'une cité perdue au-dessus des nuages.",
+                    sessions: [
+                        { date: 'Mer. 23 déc.', time: '11:00', hall: 'Salle 2', format: 'Standard', seats: 40 },
+                        { date: 'Mer. 23 déc.', time: '14:00', hall: 'Salle 2', format: '3D', seats: 18 },
+                        { date: 'Jeu. 24 déc.', time: '16:00', hall: 'Salle 2', format: 'Standard', seats: 25 }
+                    ]
+                },
+                {
+                    id: 'atelier-ombres',
+                    title: "L'Atelier des Ombres",
+                    genre: 'Drame',
+                    formats: ['Standard'],
+                    duration: 111,
+                    age: '16+',
+                    rating: 4.1,
+                    city: 'Rabat',
+                    initials: 'AO',
+                    colors: ['#4c1d95', '#db2777'],
+                    synopsis: "Une restauratrice d'art découvre qu'un tableau oublié dissimule une lettre qui remet en cause toute son histoire familiale.",
+                    sessions: [
+                        { date: 'Jeu. 24 déc.', time: '17:45', hall: 'Salle 5', format: 'Standard', seats: 14 },
+                        { date: 'Ven. 25 déc.', time: '20:00', hall: 'Salle 5', format: 'Standard', seats: 22 }
+                    ]
+                }
+            ];
+
+            const state = {
+                genre: 'Tous',
+                format: 'Tous',
+                city: '',
+                query: ''
+            };
+
+            const grid = document.getElementById('films-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCount = document.getElementById('results-count');
+            const searchInput = document.getElementById('search-input');
+            const cityFilter = document.getElementById('city-filter');
+            const genreButtons = Array.from(document.querySelectorAll('[data-genre]'));
+            const formatButtons = Array.from(document.querySelectorAll('[data-format]'));
+            const modal = document.getElementById('session-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMeta = document.getElementById('modal-meta');
+            const modalSynopsis = document.getElementById('modal-synopsis');
+            const sessionsList = document.getElementById('sessions-list');
+            const bookingFeedback = document.getElementById('booking-feedback');
+            const bookingTitle = document.getElementById('booking-title');
+            const bookingText = document.getElementById('booking-text');
+            const modalClose = document.getElementById('modal-close');
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileNav = document.getElementById('mobile-nav');
+            const themeToggle = document.getElementById('theme-toggle');
+
+            let lastFocusedElement = null;
+
+            function normalize(value) {
+                return value
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .trim();
+            }
+
+            function escapeHtml(value) {
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function formatDuration(minutes) {
+                const hours = Math.floor(minutes / 60);
+                const remaining = minutes % 60;
+                return hours + ' h ' + String(remaining).padStart(2, '0');
+            }
+
+            function getFilteredFilms() {
+                const query = normalize(state.query);
+
+                return films.filter(function (film) {
+                    const matchesGenre = state.genre === 'Tous' || film.genre === state.genre;
+                    const matchesFormat = state.format === 'Tous' || film.formats.indexOf(state.format) !== -1;
+                    const matchesCity = state.city === '' || film.city === state.city;
+                    const haystack = normalize(film.title + ' ' + film.genre + ' ' + film.synopsis + ' ' + film.city);
+                    const matchesQuery = query === '' || haystack.indexOf(query) !== -1;
+
+                    return matchesGenre && matchesFormat && matchesCity && matchesQuery;
+                });
+            }
+
+            function renderFilms() {
+                const filtered = getFilteredFilms();
+
+                grid.innerHTML = '';
+
+                filtered.forEach(function (film) {
+                    const card = document.createElement('article');
+                    card.className = 'film-card';
+                    card.dataset.filmId = film.id;
+
+                    const formatsHtml = film.formats.map(function (format) {
+                        return '<li class="format-badge">' + escapeHtml(format) + '</li>';
+                    }).join('');
+
+                    card.innerHTML =
+                        '<div class="poster" style="--c1:' + film.colors[0] + '; --c2:' + film.colors[1] + ';" aria-hidden="true">' +
+                            '<span class="poster-initials">' + escapeHtml(film.initials) + '</span>' +
+                            '<span class="poster-genre">' + escapeHtml(film.genre) + '</span>' +
+                        '</div>' +
+                        '<div class="film-body">' +
+                            '<div class="film-meta" style="margin-top:0; padding-top:0; justify-content:space-between;">' +
+                                '<span>' + escapeHtml(film.city) + ' · ' + formatDuration(film.duration) + '</span>' +
+                                '<span class="rating" aria-label="Note ' + film.rating.toFixed(1) + ' sur 5">' +
+                                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>' +
+                                    '<span>' + film.rating.toFixed(1) + '</span>' +
+                                '</span>' +
+                            '</div>' +
+                            '<h3 class="film-title">' + escapeHtml(film.title) + '</h3>' +
+                            '<ul class="film-formats" aria-label="Formats disponibles">' + formatsHtml + '</ul>' +
+                            '<p class="film-synopsis">' + escapeHtml(film.synopsis) + '</p>' +
+                            '<div class="film-meta">' +
+                                '<span>Âge minimum : ' + escapeHtml(film.age) + '</span>' +
+                                '<span>·</span>' +
+                                '<span>' + escapeHtml(film.genre) + '</span>' +
+                            '</div>' +
+                            '<button class="btn btn-primary btn-sm open-sessions" type="button" data-film-id="' + film.id + '" aria-haspopup="dialog">Voir les séances</button>' +
+                        '</div>';
+
+                    grid.appendChild(card);
+                });
+
+                resultsCount.textContent = filtered.length + (filtered.length > 1 ? ' films affichés sur ' : ' film affiché sur ') + films.length;
+                emptyState.hidden = filtered.length !== 0;
+                grid.hidden = filtered.length === 0;
+            }
+
+            function setActiveButton(buttons, attribute, value) {
+                buttons.forEach(function (button) {
+                    button.setAttribute('aria-pressed', button.getAttribute(attribute) === value ? 'true' : 'false');
+                });
+            }
+
+            function resetFilters() {
+                state.genre = 'Tous';
+                state.format = 'Tous';
+                state.city = '';
+                state.query = '';
+
+                searchInput.value = '';
+                cityFilter.value = '';
+                setActiveButton(genreButtons, 'data-genre', 'Tous');
+                setActiveButton(formatButtons, 'data-format', 'Tous');
+                renderFilms();
+                searchInput.focus();
+            }
+
+            genreButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    state.genre = button.getAttribute('data-genre');
+                    setActiveButton(genreButtons, 'data-genre', state.genre);
+                    renderFilms();
+                });
+            });
+
+            formatButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    state.format = button.getAttribute('data-format');
+                    setActiveButton(formatButtons, 'data-format', state.format);
+                    renderFilms();
+                });
+            });
+
+            searchInput.addEventListener('input', function () {
+                state.query = searchInput.value;
+                renderFilms();
+            });
+
+            cityFilter.addEventListener('change', function () {
+                state.city = cityFilter.value;
+                renderFilms();
+            });
+
+            document.getElementById('reset-filters').addEventListener('click', resetFilters);
+            document.getElementById('empty-reset').addEventListener('click', resetFilters);
+
+            function openModal(filmId) {
+                const film = films.find(function (item) {
+                    return item.id === filmId;
+                });
+
+                if (!film) {
+                    return;
+                }
+
+                lastFocusedElement = document.activeElement;
+
+                modalTitle.textContent = film.title;
+                modalMeta.textContent = film.genre + ' · ' + formatDuration(film.duration) + ' · Âge minimum ' + film.age + ' · Note ' + film.rating.toFixed(1) + '/5';
+                modalSynopsis.textContent = film.synopsis;
+                bookingFeedback.hidden = true;
+
+                sessionsList.innerHTML = film.sessions.map(function (session, index) {
+                    const isFull = session.seats === 0;
+                    return (
+                        '<li class="session-item">' +
+                            '<div class="session-info">' +
+                                '<span class="session-date">' + escapeHtml(session.date) + ' à ' + escapeHtml(session.time) + '</span>' +
+                                '<span class="session-detail">' + escapeHtml(session.hall) + ' · ' + escapeHtml(session.format) + '</span>' +
+                            '</div>' +
+                            '<div class="session-right">' +
+                                '<span class="seats-badge' + (isFull ? ' is-full' : '') + '">' + (isFull ? 'Complète' : session.seats + ' places restantes') + '</span>' +
+                                '<button class="btn btn-primary btn-sm book-session" type="button" data-session-index="' + index + '"' + (isFull ? ' disabled' : '') + '>' + (isFull ? 'Complète' : 'Réserver') + '</button>' +
+                            '</div>' +
+                        '</li>'
+                    );
+                }).join('');
+
+                modal.hidden = false;
+                document.body.classList.add('modal-open');
+                modalClose.focus();
+
+                sessionsList.querySelectorAll('.book-session').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        const index = Number(button.getAttribute('data-session-index'));
+                        const session = film.sessions[index];
+
+                        if (!session) {
+                            return;
+                        }
+
+                        bookingTitle.textContent = 'Réservation simulée — maquette';
+                        bookingText.textContent = 'Séance sélectionnée : ' + film.title + ', ' + session.date + ' à ' + session.time + ' (' + session.hall + ', ' + session.format + '). Dans l\'application, un visiteur serait invité à se connecter puis verrait une confirmation de réservation.';
+                        bookingFeedback.hidden = false;
+                        bookingFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    });
+                });
+            }
+
+            function closeModal() {
+                if (modal.hidden) {
+                    return;
+                }
+
+                modal.hidden = true;
+                document.body.classList.remove('modal-open');
+
+                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                    lastFocusedElement.focus();
+                }
+            }
+
+            grid.addEventListener('click', function (event) {
+                const trigger = event.target.closest('.open-sessions');
+
+                if (trigger) {
+                    openModal(trigger.getAttribute('data-film-id'));
+                }
+            });
+
+            modalClose.addEventListener('click', closeModal);
+
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    if (!modal.hidden) {
+                        closeModal();
+                    } else if (mobileNav.classList.contains('is-open')) {
+                        closeMobileMenu();
+                        menuToggle.focus();
+                    }
+                }
+            });
+
+            function closeMobileMenu() {
+                mobileNav.classList.remove('is-open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.setAttribute('aria-label', 'Ouvrir le menu');
+            }
+
+            menuToggle.addEventListener('click', function () {
+                const isOpen = mobileNav.classList.toggle('is-open');
+                menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                menuToggle.setAttribute('aria-label', isOpen ? 'Fermer le menu' : 'Ouvrir le menu');
+            });
+
+            mobileNav.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeMobileMenu);
+            });
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                const isDark = theme === 'dark';
+                themeToggle.setAttribute('aria-label', isDark ? 'Activer le mode clair' : 'Activer le mode sombre');
+                themeToggle.setAttribute('title', isDark ? 'Passer en mode clair' : 'Passer en mode sombre');
+                document.getElementById('theme-icon').innerHTML = isDark
+                    ? '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>'
+                    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+            }
+
+            let storedTheme = null;
+            try {
+                storedTheme = window.localStorage.getItem('cinema-maquette-theme');
+            } catch (error) {
+                storedTheme = null;
+            }
+
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : (prefersDark ? 'dark' : 'light'));
+
+            themeToggle.addEventListener('click', function () {
+                const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                applyTheme(nextTheme);
+                try {
+                    window.localStorage.setItem('cinema-maquette-theme', nextTheme);
+                } catch (error) {
+                    /* stockage indisponible : le thème reste actif pour la session */
+                }
+            });
+
+            renderFilms();
+        })();
+    </script>
+</body>
+</html>
